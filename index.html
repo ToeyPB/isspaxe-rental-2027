@@ -108,22 +108,46 @@
       border-top: 1px dashed #b9c5d4;
       font-size: 13px;
     }
-    .lens-toggle-box {
-      margin-top: 10px;
-      padding: 12px 14px;
-      border-radius: 12px;
+    .form-group label.lens-toggle-box {
+      margin-top: 12px;
+      margin-bottom: 0;
+      padding: 14px 16px;
+      border-radius: 20px;
       background: var(--navy-soft);
-      border: 1px solid var(--navy);
+      border: 1.5px solid #c8d4e3;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-    }
-    .lens-toggle-box input {
-      width: 22px;
-      height: 22px;
-      accent-color: var(--navy);
+      gap: 12px;
       cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .form-group label.lens-toggle-box:has(input:checked) {
+      border-color: var(--navy);
+      background: #e4ebf3;
+    }
+    .form-group label.lens-toggle-box input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 26px;
+      height: 26px;
+      min-width: 26px;
+      border-radius: 10px;
+      border: 2px solid #94a3b8;
+      background: var(--white);
+      cursor: pointer;
+      display: grid;
+      place-content: center;
+      transition: all 0.15s ease;
+      margin: 0;
+    }
+    .form-group label.lens-toggle-box input[type="checkbox"]:checked {
+      background: var(--navy);
+      border-color: var(--navy);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23ffffff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='4.5 10.5 8.5 14.5 15.5 6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: 16px 16px;
     }
     .form-group {
       margin-bottom: 14px;
@@ -144,17 +168,36 @@
     .req { color: var(--danger); }
     .form-group input[type="text"],
     .form-group input[type="tel"],
-    .form-group input[type="date"],
-    .form-group select {
+    .form-group input[type="date"] {
       width: 100%;
-      padding: 11px 13px;
+      padding: 12px 14px;
       border: 1.5px solid var(--border);
-      border-radius: 10px;
+      border-radius: 14px;
       font-family: inherit;
       font-size: 15px;
       color: var(--black);
       background: var(--white);
-      appearance: auto;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .form-group select {
+      width: 100%;
+      padding: 13px 44px 13px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--black);
+      background-color: var(--white);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%230f2842' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      background-size: 18px 18px;
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      cursor: pointer;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
     .form-group input::placeholder {
       color: #94a3b8;
@@ -165,19 +208,36 @@
       border-color: var(--navy);
       box-shadow: 0 0 0 3px rgba(15, 40, 66, 0.14);
     }
-    .checkbox-inline {
+    .form-group label.checkbox-inline {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       font-size: 13px;
+      font-weight: 400;
       color: var(--muted);
       cursor: pointer;
       margin-top: 8px;
+      margin-bottom: 0;
     }
-    .checkbox-inline input {
-      accent-color: var(--navy);
-      width: 16px;
-      height: 16px;
+    .form-group label.checkbox-inline input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 19px;
+      height: 19px;
+      border-radius: 6px;
+      border: 1.8px solid #94a3b8;
+      background: var(--white);
+      cursor: pointer;
+      margin: 0;
+      transition: all 0.15s ease;
+    }
+    .form-group label.checkbox-inline input[type="checkbox"]:checked {
+      background: var(--navy);
+      border-color: var(--navy);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='4.5 10.5 8.5 14.5 15.5 6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: 12px 12px;
     }
     .section-divider {
       font-size: 13px;
@@ -303,13 +363,13 @@
               <option value="Vivo X300 Pro">Vivo X300 Pro (ใส่ Lens 200mm ได้)</option>
             </select>
 
-            <div id="richLensBox" class="lens-toggle-box hidden">
+            <label id="richLensBox" for="richWithLens" class="lens-toggle-box hidden">
               <div>
                 <div style="font-size:14px;font-weight:700;color:var(--navy)">+ เพิ่ม Lens 200mm</div>
                 <div style="font-size:12px;color:var(--muted)">ติ๊กถูกหากตกลงเช่าเลนส์เสริมกับแอดมิน</div>
               </div>
               <input type="checkbox" id="richWithLens" />
-            </div>
+            </label>
           </div>
 
           <div class="form-group">
