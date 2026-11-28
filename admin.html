@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — ระบบจองเช่าโทรศัพท์ 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --dark: #111827;
+      --primary: #4338ca;
+      --primary-soft: #eef2ff;
+      --green: #16a34a;
+      --green-soft: #f0fdf4;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --yellow: #b45309;
+      --yellow-soft: #fef3c7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 48px;
+    }
+    .topbar {
+      background: var(--dark);
+      color: #fff;
+      padding: 18px 16px;
+    }
+    .topbar-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .topbar h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .topbar p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .badge-year {
+      background: #34d399;
+      color: #064e3b;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .container {
+      max-width: 720px;
+      margin: 16px auto 0;
+      padding: 0 14px;
+      display: grid;
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      border: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .banner {
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .banner-warn {
+      background: var(--yellow-soft);
+      color: var(--yellow);
+      border: 1px solid #fde68a;
+    }
+    .banner-err {
+      background: var(--red-soft);
+      color: var(--red);
+      border: 1px solid #fecaca;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .row { grid-template-columns: 1fr; }
+    }
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    input[type="text"],
+    input[type="password"],
+    input[type="date"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: #fff;
+    }
+    input:focus {
+      outline: 2px solid var(--primary);
+      border-color: var(--primary);
+    }
+    .checkbox-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .group-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 12px 0 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .device-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 8px;
+    }
+    .device-btn {
+      text-align: left;
+      border: 2px solid var(--border);
+      background: #fff;
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .device-btn.available:hover {
+      border-color: var(--primary);
+    }
+    .device-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .device-btn.busy {
+      background: #f8fafc;
+      border-color: #e2e8f0;
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+    .dev-code {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .dev-status {
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .dev-status.ok { color: var(--green); }
+    .dev-status.busy { color: var(--red); }
+    .dev-status.pending { color: var(--yellow); }
+
+    .lens-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      border: 1px solid #c7d2fe;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .lens-box.disabled {
+      background: #f8fafc;
+      border-color: var(--border);
+      opacity: 0.7;
+    }
+    .lens-title {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--primary);
+    }
+    .lens-sub {
+      font-size: 12px;
+      color: #475569;
+      margin-top: 2px;
+    }
+    .switch {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: none;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      width: 100%;
+      background: var(--dark);
+      color: #fff;
+    }
+    .btn-accent {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid #cbd5e1;
+    }
+    .btn-danger-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+      background: var(--red-soft);
+      color: var(--red);
+      border: 1px solid #fecaca;
+    }
+    .btn-copy-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #c7d2fe;
+    }
+
+    .result-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .result-msg {
+      white-space: pre-wrap;
+      font-size: 13px;
+      line-height: 1.55;
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin: 10px 0;
+      word-break: break-all;
+    }
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .recent-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .pill-PENDING { background: var(--yellow-soft); color: var(--yellow); }
+    .pill-CONFIRMED { background: var(--green-soft); color: var(--green); }
+    .pill-HANDED_OVER { background: #dbeafe; color: #1d4ed8; }
+    .pill-RETURNED { background: #f1f5f9; color: #475569; }
+    .pill-CANCELLED { background: var(--red-soft); color: var(--red); }
+    .pill-lens { background: var(--primary-soft); color: var(--primary); margin-left: 4px; }
+
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 id="shopTitle">Phone Rental Admin</h1>
+        <p>เช็กคิวว่าง 8 เครื่อง + Lens 200mm และสร้างลิงก์ส่งลูกค้า</p>
+      </div>
+      <span class="badge-year">2027</span>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="demoBanner" class="banner banner-warn hidden">
+      <strong>โหมดทดสอบหน้าจอ (Demo Mode):</strong> ยังไม่ได้ใส่ <code>GAS_API_URL</code> ในไฟล์ <code>web/config.js</code> — สามารถทดลองกดเลือกเครื่องและดูตัวอย่างลิงก์ได้ก่อน เมื่อนำขึ้น Google Apps Script แล้วให้แก้ค่าใน <code>config.js</code> ครับ
+    </div>
+
+    <div id="errorBanner" class="banner banner-err hidden"></div>
+
+    <!-- 1. Admin PIN & Date -->
+    <div class="card">
+      <div class="card-title">
+        <span>1. เลือกวันที่เช่า & ยืนยันสิทธิ์แอดมิน</span>
+        <button type="button" class="btn btn-outline" style="padding:6px 12px;font-size:12px" id="btnRefresh">รีเฟรชคิว</button>
+      </div>
+      <div class="row">
+        <div>
+          <label class="field-label" for="startDate">วันที่ต้องการเช่า</label>
+          <input type="date" id="startDate" value="2027-01-15" />
+        </div>
+        <div id="endDateWrap" class="hidden">
+          <label class="field-label" for="endDate">วันสุดท้ายที่เช่า (เช่าหลายวัน)</label>
+          <input type="date" id="endDate" value="2027-01-15" />
+        </div>
+        <div>
+          <label class="field-label" for="adminPin">Admin PIN</label>
+          <input type="password" id="adminPin" placeholder="ใส่รหัส PIN (ค่าเริ่มต้น 2027)" />
+        </div>
+      </div>
+      <label class="checkbox-inline">
+        <input type="checkbox" id="multiDayToggle" />
+        เช่ามากกว่า 1 วัน (เลือกช่วงวันที่)
+      </label>
+    </div>
+
+    <!-- 2. Device Availability Grid -->
+    <div class="card">
+      <div class="card-title">
+        <span>2. เลือกเครื่องที่ต้องการจอง</span>
+        <span id="lensSummaryBadge" style="font-size:12px;color:var(--primary);font-weight:600">Lens 200mm: -</span>
+      </div>
+      <div id="deviceContainer">กำลังโหลดคิวว่าง...</div>
+
+      <!-- Lens 200mm Toggle (แสดงเฉพาะเมื่อเลือกเครื่อง Vivo) -->
+      <div id="lensBox" class="lens-box hidden">
+        <div>
+          <div class="lens-title">+ เพิ่ม Lens 200mm</div>
+          <div class="lens-sub" id="lensSubText">ใช้ร่วมกับเครื่อง Vivo ได้ทุกเครื่อง</div>
+        </div>
+        <input type="checkbox" id="withLens" class="switch" />
+      </div>
+
+      <div style="margin-top:14px">
+        <label class="field-label" for="adminNote">หมายเหตุแอดมิน (ไม่บังคับ — เก็บดูในชีทอย่างเดียว)</label>
+        <input type="text" id="adminNote" placeholder="เช่น มัดจำแล้ว 500 / นัดรับหน้างานราชมัง" />
+      </div>
+
+      <div style="margin-top:14px">
+        <button type="button" id="btnCreateLink" class="btn btn-primary" disabled>
+          สร้างลิงก์ฟอร์มส่งลูกค้า
+        </button>
+      </div>
+
+      <!-- Result Box -->
+      <div id="resultBox" class="result-box hidden">
+        <div style="font-weight:600;color:var(--green);font-size:14px">
+          สร้างลิงก์และล็อกคิว (PENDING) เรียบร้อยแล้ว!
+        </div>
+        <div class="result-msg" id="resultMessageText"></div>
+        <div class="btn-group">
+          <button type="button" class="btn btn-accent" id="btnCopyFull">คัดลอกข้อความ + ลิงก์</button>
+          <button type="button" class="btn btn-outline" id="btnCopyUrl">คัดลอกเฉพาะลิงก์</button>
+          <a id="btnPreviewForm" class="btn btn-outline" href="#" target="_blank" rel="noopener">ทดลองเปิดฟอร์ม</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Recent & Pending Approvals -->
+    <div class="card">
+      <div class="card-title">
+        <span>3. ยืนยันคิวที่ลูกค้าส่งจาก Rich Menu & คิวล่าสุด</span>
+        <button type="button" class="btn btn-outline" style="padding:5px 10px;font-size:12px" id="btnLoadRecent">โหลดรายการล่าสุด</button>
+      </div>
+      <div id="recentList" style="font-size:13px;color:var(--muted)">
+        ใส่ Admin PIN แล้วกด "โหลดรายการล่าสุด" เพื่อตรวจคิวที่ลูกค้ากรอกจาก Rich Menu, เลือกรหัสเครื่อง, กรอกราคา และกดยืนยัน
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="./config.js"></script>
+  <script src="./flex-template.js"></script>
+  <script>
+    (function () {
+      const cfg = window.RENTAL_CONFIG || {};
+      const isDemo = !cfg.GAS_API_URL || cfg.GAS_API_URL.includes('YOUR_GAS_WEB_APP_URL');
+
+      const els = {
+        shopTitle: document.getElementById('shopTitle'),
+        demoBanner: document.getElementById('demoBanner'),
+        errorBanner: document.getElementById('errorBanner'),
+        startDate: document.getElementById('startDate'),
+        endDate: document.getElementById('endDate'),
+        endDateWrap: document.getElementById('endDateWrap'),
+        multiDayToggle: document.getElementById('multiDayToggle'),
+        adminPin: document.getElementById('adminPin'),
+        btnRefresh: document.getElementById('btnRefresh'),
+        lensSummaryBadge: document.getElementById('lensSummaryBadge'),
+        deviceContainer: document.getElementById('deviceContainer'),
+        lensBox: document.getElementById('lensBox'),
+        lensSubText: document.getElementById('lensSubText'),
+        withLens: document.getElementById('withLens'),
+        adminNote: document.getElementById('adminNote'),
+        btnCreateLink: document.getElementById('btnCreateLink'),
+        resultBox: document.getElementById('resultBox'),
+        resultMessageText: document.getElementById('resultMessageText'),
+        btnCopyFull: document.getElementById('btnCopyFull'),
+        btnCopyUrl: document.getElementById('btnCopyUrl'),
+        btnPreviewForm: document.getElementById('btnPreviewForm'),
+        btnLoadRecent: document.getElementById('btnLoadRecent'),
+        recentList: document.getElementById('recentList'),
+        toast: document.getElementById('toast')
+      };
+
+      els.shopTitle.textContent = (cfg.SHOP_NAME || 'Phone Rental 2027') + ' — Admin';
+      if (isDemo) els.demoBanner.classList.remove('hidden');
+
+      // โหลด PIN ที่จำไว้
+      const savedPin = localStorage.getItem('rental_admin_pin');
+      if (savedPin) els.adminPin.value = savedPin;
+      els.adminPin.addEventListener('change', () => {
+        localStorage.setItem('rental_admin_pin', els.adminPin.value.trim());
+      });
+
+      // ตั้งวันที่เริ่มต้นให้อยู่ในปี 2027
+      const now = new Date();
+      if (now.getFullYear() === 2027) {
+        const iso = now.toISOString().slice(0, 10);
+        els.startDate.value = iso;
+        els.endDate.value = iso;
+      }
+
+      let currentAvail = null;
+      let selectedDevice = null;
+      let lastGeneratedUrl = '';
+      let lastGeneratedMsg = '';
+
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add('show');
+        setTimeout(() => els.toast.classList.remove('show'), 2200);
+      }
+
+      function showError(msg) {
+        if (!msg) {
+          els.errorBanner.classList.add('hidden');
+          els.errorBanner.textContent = '';
+          return;
+        }
+        els.errorBanner.textContent = msg;
+        els.errorBanner.classList.remove('hidden');
+      }
+
+      function getDateRange() {
+        const start = els.startDate.value;
+        const end = els.multiDayToggle.checked ? (els.endDate.value || start) : start;
+        return { start, end };
+      }
+
+      function buildBookingUrl(bookingId) {
+        if (cfg.LIFF_ID && !cfg.LIFF_ID.includes('YOUR_LIFF_ID')) {
+          return `https://liff.line.me/${cfg.LIFF_ID}?id=${encodeURIComponent(bookingId)}`;
+        }
+        const base = window.location.href.replace(/admin\.html.*$/, 'index.html');
+        return `${base}?id=${encodeURIComponent(bookingId)}${isDemo ? '&demo=1' : ''}`;
+      }
+
+      function buildCustomerShareText(booking, url) {
+        const dateLabel = window.FlexTemplate.formatDateRange(booking.start_date, booking.end_date);
+        const showCode = cfg.SHOW_DEVICE_CODE_TO_CUSTOMER !== false;
+        const devText = showCode ? `${booking.model_name} (${booking.device_code})` : booking.model_name;
+        const lensText = booking.with_lens_200mm ? ' + Lens 200mm' : '';
+        return [
+          'รบกวนกรอกรายละเอียดเพื่อยืนยันการจองวันให้หน่อยนะคับ',
+          `เครื่องที่จอง: ${devText}${lensText}`,
+          `วันที่เช่า: ${dateLabel}`,
+          `กดกรอกฟอร์มที่ลิงก์นี้ได้เลยครับ 👇`,
+          url
+        ].join('\n');
+      }
+
+      function getMockAvailability(start, end) {
+        return {
+          ok: true,
+          start_date: start,
+          end_date: end,
+          lens_200mm: { total: 2, used: 1, remaining: 1, available: true },
+          devices: [
+            { device_code: 'S24Ultra', model_name: 'Samsung S24 Ultra', allow_lens: false, available: true },
+            { device_code: 'S24UltraN1', model_name: 'Samsung S24 Ultra', allow_lens: false, available: false, busy_info: { status: 'CONFIRMED', nickname: 'ตัวอย่างคิว' } },
+            { device_code: 'S24UltraN2', model_name: 'Samsung S24 Ultra', allow_lens: false, available: true },
+            { device_code: 'S25Ultra', model_name: 'Samsung S25 Ultra', allow_lens: false, available: true },
+            { device_code: 'Vivo14', model_name: 'Vivo X300 Pro', allow_lens: true, available: true },
+            { device_code: 'Vivo26', model_name: 'Vivo X300 Pro', allow_lens: true, available: false, busy_info: { status: 'PENDING', nickname: 'รอลูกค้ากรอก' } },
+            { device_code: 'Vivo08', model_name: 'Vivo X300 Pro', allow_lens: true, available: true },
+            { device_code: 'Vivo12', model_name: 'Vivo X300 Pro', allow_lens: true, available: true }
+          ]
+        };
+      }
+
+      async function loadAvailability() {
+        showError('');
+        selectedDevice = null;
+        els.withLens.checked = false;
+        els.lensBox.classList.add('hidden');
+        els.btnCreateLink.disabled = true;
+
+        const { start, end } = getDateRange();
+        if (!start) return;
+        if (end < start) {
+          showError('วันสุดท้ายที่เช่าต้องไม่น้อยกว่าวันที่เริ่มเช่า');
+          return;
+        }
+
+        els.deviceContainer.textContent = 'กำลังเช็กคิวว่าง...';
+        try {
+          let data;
+          if (isDemo) {
+            data = getMockAvailability(start, end);
+          } else {
+            const url = `${cfg.GAS_API_URL}?action=availability&start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`;
+            const res = await fetch(url, { redirect: 'follow' });
+            data = await res.json();
+          }
+          if (!data.ok) throw new Error(data.error || 'โหลดข้อมูลไม่สำเร็จ');
+          currentAvail = data;
+          renderDevices(data);
+        } catch (err) {
+          showError('โหลดคิวไม่สำเร็จ: ' + err.message);
+          els.deviceContainer.textContent = 'ไม่สามารถโหลดข้อมูลได้';
+        }
+      }
+
+      function renderDevices(data) {
+        const lens = data.lens_200mm;
+        els.lensSummaryBadge.textContent = `Lens 200mm: ว่าง ${lens.remaining}/${lens.total} ชุด`;
+        els.lensSummaryBadge.style.color = lens.available ? 'var(--primary)' : 'var(--red)';
+
+        // จัดกลุ่มตาม model_name
+        const groups = {};
+        data.devices.forEach((d) => {
+          if (!groups[d.model_name]) groups[d.model_name] = [];
+          groups[d.model_name].push(d);
+        });
+
+        els.deviceContainer.innerHTML = '';
+        Object.keys(groups).forEach((modelName) => {
+          const title = document.createElement('div');
+          title.className = 'group-label';
+          title.textContent = modelName;
+          els.deviceContainer.appendChild(title);
+
+          const grid = document.createElement('div');
+          grid.className = 'device-grid';
+
+          groups[modelName].forEach((dev) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'device-btn ' + (dev.available ? 'available' : 'busy');
+            btn.disabled = !dev.available;
+
+            let statusHtml = '<div class="dev-status ok">● ว่าง</div>';
+            if (!dev.available && dev.busy_info) {
+              const isPend = dev.busy_info.status === 'PENDING';
+              statusHtml = `<div class="dev-status ${isPend ? 'pending' : 'busy'}">${isPend ? '⏳ รอลูกค้ากรอก' : '✕ ติดคิว (' + dev.busy_info.nickname + ')'}</div>`;
+            }
+
+            btn.innerHTML = `<div class="dev-code">${dev.device_code}</div>${statusHtml}`;
+            if (dev.available) {
+              btn.addEventListener('click', () => selectDevice(dev, btn));
+            }
+            grid.appendChild(btn);
+          });
+
+          els.deviceContainer.appendChild(grid);
+        });
+      }
+
+      function selectDevice(dev, clickedBtn) {
+        selectedDevice = dev;
+        document.querySelectorAll('.device-btn.selected').forEach((b) => b.classList.remove('selected'));
+        clickedBtn.classList.add('selected');
+        els.btnCreateLink.disabled = false;
+
+        if (dev.allow_lens) {
+          const lens = currentAvail.lens_200mm;
+          els.lensBox.classList.remove('hidden');
+          els.withLens.checked = false;
+          els.withLens.disabled = !lens.available;
+          els.lensBox.classList.toggle('disabled', !lens.available);
+          els.lensSubText.textContent = lens.available
+            ? `ว่าง ${lens.remaining} จาก ${lens.total} ชุด (ใช้ร่วมกับ Vivo ได้ทุกเครื่อง)`
+            : `Lens 200mm ถูกจองเต็มแล้ว (${lens.used}/${lens.total} ชุด)`;
+        } else {
+          els.lensBox.classList.add('hidden');
+          els.withLens.checked = false;
+        }
+      }
+
+      async function createDraftLink() {
+        showError('');
+        if (!selectedDevice) return;
+        const pin = els.adminPin.value.trim();
+        if (!isDemo && !pin) {
+          showError('กรุณาใส่ Admin PIN ก่อนสร้างลิงก์');
+          els.adminPin.focus();
+          return;
+        }
+
+        const { start, end } = getDateRange();
+        const payload = {
+          action: 'createDraft',
+          pin: pin,
+          start_date: start,
+          end_date: end,
+          device_code: selectedDevice.device_code,
+          with_lens_200mm: selectedDevice.allow_lens && els.withLens.checked,
+          admin_note: els.adminNote.value.trim()
+        };
+
+        els.btnCreateLink.disabled = true;
+        els.btnCreateLink.textContent = 'กำลังสร้างลิงก์...';
+
+        try {
+          let resData;
+          if (isDemo) {
+            const fakeId = 'RN-70' + start.slice(5, 7) + start.slice(8, 10) + '-01';
+            resData = {
+              ok: true,
+              booking: {
+                booking_id: fakeId,
+                status: 'PENDING',
+                start_date: start,
+                end_date: end,
+                device_code: selectedDevice.device_code,
+                model_name: selectedDevice.model_name,
+                with_lens_200mm: payload.with_lens_200mm
+              },
+              liff_url: buildBookingUrl(fakeId)
+            };
+          } else {
+            const res = await fetch(cfg.GAS_API_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(payload),
+              redirect: 'follow'
+            });
+            resData = await res.json();
+          }
+
+          if (!resData.ok) throw new Error(resData.error || 'สร้างลิงก์ไม่สำเร็จ');
+
+          const finalUrl = resData.liff_url || buildBookingUrl(resData.booking.booking_id);
+          lastGeneratedUrl = finalUrl;
+          lastGeneratedMsg = buildCustomerShareText(resData.booking, finalUrl);
+
+          els.resultMessageText.textContent = lastGeneratedMsg;
+          els.btnPreviewForm.href = finalUrl;
+          els.resultBox.classList.remove('hidden');
+          els.adminNote.value = '';
+
+          showToast('สร้างลิงก์เรียบร้อยแล้ว!');
+          await loadAvailability();
+        } catch (err) {
+          showError('สร้างลิงก์ไม่สำเร็จ: ' + err.message);
+        } finally {
+          els.btnCreateLink.textContent = 'สร้างลิงก์ฟอร์มส่งลูกค้า';
+          els.btnCreateLink.disabled = !selectedDevice;
+        }
+      }
+
+      async function loadRecentBookings() {
+        showError('');
+        const pin = els.adminPin.value.trim();
+        if (isDemo) {
+          els.recentList.innerHTML = '<div style="color:var(--muted)">โหมด Demo: รายการคิวล่าสุดจะดึงจาก Google Sheets เมื่อเชื่อมต่อ API แล้ว</div>';
+          return;
+        }
+        if (!pin) {
+          showError('กรุณาใส่ Admin PIN เพื่อดูรายการคิวล่าสุด');
+          return;
+        }
+        els.recentList.textContent = 'กำลังโหลด...';
+        try {
+          const url = `${cfg.GAS_API_URL}?action=listRecent&limit=15&pin=${encodeURIComponent(pin)}`;
+          const res = await fetch(url, { redirect: 'follow' });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error);
+
+          if (!data.bookings || data.bookings.length === 0) {
+            els.recentList.textContent = 'ยังไม่มีรายการจองในระบบ';
+            return;
+          }
+
+          els.recentList.innerHTML = '';
+          const allDeviceCodes = (currentAvail && currentAvail.devices)
+            ? currentAvail.devices
+            : [
+                { device_code: 'S24Ultra', model_name: 'Samsung S24 Ultra', allow_lens: false },
+                { device_code: 'S24UltraN1', model_name: 'Samsung S24 Ultra', allow_lens: false },
+                { device_code: 'S24UltraN2', model_name: 'Samsung S24 Ultra', allow_lens: false },
+                { device_code: 'S25Ultra', model_name: 'Samsung S25 Ultra', allow_lens: false },
+                { device_code: 'Vivo14', model_name: 'Vivo X300 Pro', allow_lens: true },
+                { device_code: 'Vivo26', model_name: 'Vivo X300 Pro', allow_lens: true },
+                { device_code: 'Vivo08', model_name: 'Vivo X300 Pro', allow_lens: true },
+                { device_code: 'Vivo12', model_name: 'Vivo X300 Pro', allow_lens: true }
+              ];
+
+          data.bookings.forEach((b) => {
+            const item = document.createElement('div');
+            item.className = 'recent-item';
+            item.style.flexDirection = 'column';
+            const dateText = window.FlexTemplate.formatDateRange(b.start_date, b.end_date);
+            const lensPill = b.with_lens_200mm ? '<span class="pill pill-lens">+ Lens 200mm</span>' : '';
+            const pricePill = b.price ? `<span class="pill" style="background:#f1f5f9;color:#0f172a;margin-left:4px">${b.price}</span>` : '';
+            const custLine = b.nickname
+              ? `${b.nickname} (${b.full_name}) • ${b.event_name || '-'} @ ${b.venue || '-'} โซน ${b.seat_zone || '-'}`
+              : 'รอลูกค้ากรอกข้อมูล';
+            const devTitle = b.device_code ? `${b.device_code} (${b.model_name})` : `${b.model_name || 'ยังไม่ระบุเครื่อง'} [รอยืนยันเครื่อง]`;
+
+            const actions = [];
+            if (b.status === 'PENDING' && b.device_code) {
+              actions.push(`<button type="button" class="btn-copy-sm" data-copy="${b.booking_id}">ก๊อปลิงก์</button>`);
+            }
+            if (b.status === 'PENDING' || b.status === 'CONFIRMED') {
+              actions.push(`<button type="button" class="btn-danger-sm" data-cancel="${b.booking_id}">ยกเลิก</button>`);
+            }
+
+            // กล่องให้แอดมินเลือกรหัสเครื่อง + กรอกราคา + กดยืนยัน (สำหรับคิว PENDING ที่ส่งมาจาก Rich Menu)
+            let approveHtml = '';
+            if (b.status === 'PENDING' && b.nickname) {
+              const matchingDevs = allDeviceCodes.filter((d) => !b.model_name || d.model_name === b.model_name);
+              const devOptions = (matchingDevs.length ? matchingDevs : allDeviceCodes)
+                .map((d) => `<option value="${d.device_code}" ${b.device_code === d.device_code ? 'selected' : ''}>${d.device_code} (${d.model_name})</option>`)
+                .join('');
+              approveHtml = `
+                <div style="width:100%;margin-top:10px;padding:10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;display:grid;gap:8px">
+                  <div style="font-size:12px;font-weight:600;color:var(--primary)">ยืนยันคิวนี้ & กรอกราคาที่ตกลง:</div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                    <select data-dev="${b.booking_id}" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:13px">
+                      <option value="">-- เลือกรหัสเครื่อง --</option>
+                      ${devOptions}
+                    </select>
+                    <input type="text" data-price="${b.booking_id}" placeholder="ราคา เช่น 1,500 บาท" value="${b.price || ''}" style="padding:8px;font-size:13px" />
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                    <label style="font-size:12px;display:inline-flex;align-items:center;gap:5px">
+                      <input type="checkbox" data-lens="${b.booking_id}" ${b.with_lens_200mm ? 'checked' : ''} /> + Lens 200mm
+                    </label>
+                    <button type="button" class="btn btn-accent" data-approve="${b.booking_id}" style="padding:7px 14px;font-size:12px">ยืนยันคิว (CONFIRMED)</button>
+                  </div>
+                </div>
+              `;
+            }
+
+            item.innerHTML = `
+              <div style="width:100%;display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+                <div>
+                  <div style="font-weight:600;font-size:13px">
+                    ${b.booking_id} • ${devTitle}
+                    <span class="pill pill-${b.status}">${b.status}</span>${lensPill}${pricePill}
+                  </div>
+                  <div style="font-size:12px;color:var(--muted);margin-top:3px">วันที่เช่า: ${dateText} • โทร: ${b.phone || '-'} • X: ${b.twitter_handle || '-'}</div>
+                  <div style="font-size:12px;color:var(--text);margin-top:2px">${custLine}</div>
+                </div>
+                <div style="display:flex;gap:6px;flex-shrink:0">${actions.join('')}</div>
+              </div>
+              ${approveHtml}
+            `;
+
+            const copyBtn = item.querySelector('[data-copy]');
+            if (copyBtn) {
+              copyBtn.addEventListener('click', () => {
+                const msg = buildCustomerShareText(b, buildBookingUrl(b.booking_id));
+                navigator.clipboard.writeText(msg).then(() => showToast('คัดลอกข้อความ+ลิงก์แล้ว'));
+              });
+            }
+            const cancelBtn = item.querySelector('[data-cancel]');
+            if (cancelBtn) {
+              cancelBtn.addEventListener('click', () => cancelBooking(b.booking_id));
+            }
+            const approveBtn = item.querySelector('[data-approve]');
+            if (approveBtn) {
+              approveBtn.addEventListener('click', () => {
+                const devCode = item.querySelector(`[data-dev="${b.booking_id}"]`).value;
+                const priceVal = item.querySelector(`[data-price="${b.booking_id}"]`).value.trim();
+                const lensChecked = item.querySelector(`[data-lens="${b.booking_id}"]`).checked;
+                approveBooking(b.booking_id, devCode, lensChecked, priceVal);
+              });
+            }
+            els.recentList.appendChild(item);
+          });
+        } catch (err) {
+          showError('โหลดรายการล่าสุดไม่สำเร็จ: ' + err.message);
+          els.recentList.textContent = 'ไม่สามารถโหลดรายการได้';
+        }
+      }
+
+      async function approveBooking(bookingId, deviceCode, withLens, price) {
+        showError('');
+        if (!deviceCode) {
+          showError('กรุณาเลือกรหัสเครื่องก่อนกดยืนยันคิว');
+          return;
+        }
+        const pin = els.adminPin.value.trim();
+        try {
+          const res = await fetch(cfg.GAS_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'approveBooking',
+              pin,
+              booking_id: bookingId,
+              device_code: deviceCode,
+              with_lens_200mm: withLens,
+              price: price
+            }),
+            redirect: 'follow'
+          });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error);
+          showToast(`ยืนยันคิว ${bookingId} (${deviceCode}) แล้ว!`);
+          await loadAvailability();
+          await loadRecentBookings();
+        } catch (err) {
+          showError('ยืนยันคิวไม่สำเร็จ: ' + err.message);
+        }
+      }
+
+      async function cancelBooking(bookingId) {
+        if (!confirm(`ยืนยันยกเลิกคิว ${bookingId} และคืนเครื่อง/เลนส์กลับเข้าสต็อก?`)) return;
+        const pin = els.adminPin.value.trim();
+        try {
+          const res = await fetch(cfg.GAS_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'cancelBooking', pin, booking_id: bookingId }),
+            redirect: 'follow'
+          });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error);
+          showToast(`ยกเลิกคิว ${bookingId} แล้ว`);
+          await loadAvailability();
+          await loadRecentBookings();
+        } catch (err) {
+          showError('ยกเลิกไม่สำเร็จ: ' + err.message);
+        }
+      }
+
+      // Event Listeners
+      els.multiDayToggle.addEventListener('change', () => {
+        els.endDateWrap.classList.toggle('hidden', !els.multiDayToggle.checked);
+        if (!els.multiDayToggle.checked) els.endDate.value = els.startDate.value;
+        loadAvailability();
+      });
+      els.startDate.addEventListener('change', () => {
+        if (!els.multiDayToggle.checked || els.endDate.value < els.startDate.value) {
+          els.endDate.value = els.startDate.value;
+        }
+        loadAvailability();
+      });
+      els.endDate.addEventListener('change', loadAvailability);
+      els.btnRefresh.addEventListener('click', loadAvailability);
+      els.btnCreateLink.addEventListener('click', createDraftLink);
+      els.btnLoadRecent.addEventListener('click', loadRecentBookings);
+
+      els.btnCopyFull.addEventListener('click', () => {
+        navigator.clipboard.writeText(lastGeneratedMsg).then(() => showToast('คัดลอกข้อความ + ลิงก์แล้ว!'));
+      });
+      els.btnCopyUrl.addEventListener('click', () => {
+        navigator.clipboard.writeText(lastGeneratedUrl).then(() => showToast('คัดลอกเฉพาะลิงก์แล้ว!'));
+      });
+
+      loadAvailability();
+    })();
+  </script>
+</body>
+</html>
