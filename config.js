@@ -5,7 +5,7 @@
  */
 window.RENTAL_CONFIG = {
   // 1. ชื่อร้านที่แสดงบนหัวหน้าเว็บและ Flex Message
-  SHOP_NAME: 'Phone Rental 2027',
+  SHOP_NAME: 'ISSPAXE',
 
   // 2. LIFF ID จาก LINE Developers Console (เช่น '2001234567-AbCdEfGh')
   LIFF_ID: '2012836456-x9dsuVdZ',
@@ -18,12 +18,12 @@ window.RENTAL_CONFIG = {
   //    - false = แสดงเฉพาะชื่อรุ่น เช่น "Vivo X300 Pro" (รหัสเครื่องดูในชีทอย่างเดียว)
   SHOW_DEVICE_CODE_TO_CUSTOMER: true,
 
-  // 5. โทนสีหลักของ Flex Message (แก้เป็นสีธีมร้านได้)
+  // 5. โทนสีหลักของ Flex Message (#0F2842 / ดำ / ขาว — ไม่มีสีเขียว)
   THEME: {
-    HEADER_BG: '#111827',
-    ACCENT_BADGE: '#34D399',
-    PRIMARY_COLOR: '#4338CA',
-    LENS_BG: '#EEF2FF',
-    LENS_TEXT: '#4338CA'
+    HEADER_BG: '#0F2842',
+    ACCENT_BADGE: '#CBD5E1',
+    PRIMARY_COLOR: '#0F2842',
+    LENS_BG: '#0F2842',
+    LENS_TEXT: '#FFFFFF'
   }
 };

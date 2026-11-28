@@ -1,13 +1,11 @@
 /**
  * ============================================================================
  * Dynamic LINE Flex Message Builder
- * สร้างการ์ด Flex Message อัตโนมัติตามข้อมูลการจอง (รองรับเคสมี/ไม่มี Lens 200mm)
+ * โทนสี: #0F2842 / ดำ / ขาว (ไม่มีสีเขียว)
+ * รองรับทั้งเคสมีและไม่มี Lens 200mm
  * ============================================================================
  */
 (function () {
-  /**
-   * แปลงวันที่ 'YYYY-MM-DD' เป็นรูปแบบไทยสั้น เช่น '3/12/70' (พ.ศ. 2 หลัก)
-   */
   function formatThaiDateShort(isoDate) {
     if (!isoDate) return '-';
     const parts = String(isoDate).split('-');
@@ -42,7 +40,7 @@
           text: String(value || '-'),
           size: 'sm',
           weight: boldValue ? 'bold' : 'regular',
-          color: '#0F172A',
+          color: '#0A0A0A',
           align: 'end',
           wrap: true,
           flex: 3
@@ -51,9 +49,6 @@
     };
   }
 
-  /**
-   * สร้าง Flex Message Object พร้อมส่งเข้า liff.sendMessages([flexMsg])
-   */
   function buildBookingFlexMessage(booking, options) {
     const cfg = window.RENTAL_CONFIG || {};
     const theme = cfg.THEME || {};
@@ -62,7 +57,7 @@
         ? options.showDeviceCode
         : cfg.SHOW_DEVICE_CODE_TO_CUSTOMER !== false;
 
-    const shopName = (options && options.shopName) || cfg.SHOP_NAME || 'Phone Rental 2027';
+    const shopName = (options && options.shopName) || cfg.SHOP_NAME || 'ISSPAXE';
     const hasDeviceCode = Boolean(booking.device_code);
     const deviceLabel = showCode && hasDeviceCode
       ? `${booking.model_name} (${booking.device_code})`
@@ -70,9 +65,9 @@
 
     const isPending = booking.status === 'PENDING';
     const headerBadgeText = isPending
-      ? `BOOKING REQUEST • รอแอดมินยืนยัน`
-      : `BOOKING CONFIRMED • ${shopName}`;
-    const headerBadgeColor = isPending ? '#FBBF24' : (theme.ACCENT_BADGE || '#34D399');
+      ? `${shopName} • รอแอดมินยืนยันคิว`
+      : `${shopName} • BOOKING CONFIRMED`;
+    const headerBadgeColor = theme.ACCENT_BADGE || '#CBD5E1';
     const headerTitle = isPending ? 'ส่งข้อมูลการจองเรียบร้อย' : 'ยืนยันการจองเช่าโทรศัพท์';
 
     const deviceBoxContents = [
@@ -87,13 +82,12 @@
         text: deviceLabel,
         size: 'lg',
         weight: 'bold',
-        color: '#0F172A',
+        color: '#0A0A0A',
         margin: 'xs',
         wrap: true
       }
     ];
 
-    // แสดงป้าย + Lens 200mm เฉพาะออเดอร์ที่จองเลนส์
     if (booking.with_lens_200mm) {
       deviceBoxContents.push({
         type: 'box',
@@ -103,7 +97,7 @@
           {
             type: 'box',
             layout: 'vertical',
-            backgroundColor: theme.LENS_BG || '#EEF2FF',
+            backgroundColor: theme.LENS_BG || '#0F2842',
             cornerRadius: '6px',
             paddingAll: '6px',
             flex: 0,
@@ -113,7 +107,7 @@
                 text: '+ Lens 200mm',
                 size: 'xs',
                 weight: 'bold',
-                color: theme.LENS_TEXT || '#4338CA'
+                color: theme.LENS_TEXT || '#FFFFFF'
               }
             ]
           },
@@ -141,7 +135,7 @@
       header: {
         type: 'box',
         layout: 'vertical',
-        backgroundColor: theme.HEADER_BG || '#111827',
+        backgroundColor: theme.HEADER_BG || '#0F2842',
         paddingAll: '20px',
         contents: [
           {
@@ -163,7 +157,7 @@
           {
             type: 'text',
             text: `เลขที่คิว #${booking.booking_id}`,
-            color: '#9CA3AF',
+            color: '#CBD5E1',
             size: 'sm',
             margin: 'xs'
           }
@@ -178,7 +172,7 @@
           {
             type: 'box',
             layout: 'vertical',
-            backgroundColor: '#F8FAFC',
+            backgroundColor: '#F4F6F9',
             cornerRadius: '12px',
             paddingAll: '14px',
             contents: deviceBoxContents
@@ -194,11 +188,11 @@
                 text: 'รายละเอียดงาน',
                 size: 'xs',
                 weight: 'bold',
-                color: theme.PRIMARY_COLOR || '#4338CA'
+                color: theme.PRIMARY_COLOR || '#0F2842'
               },
               makeInfoRow('วันที่เช่า', rentalDateDisplay, true),
               makeInfoRow('ชื่องาน', booking.event_name, false),
-              makeInfoRow('สถานที่', booking.venue, false),
+              makeInfoRow('สถานที่จัดงาน', booking.venue, false),
               makeInfoRow('โซน / ที่นั่ง', booking.seat_zone, true)
             ]
           },
@@ -218,7 +212,7 @@
                 text: 'ข้อมูลผู้เช่า',
                 size: 'xs',
                 weight: 'bold',
-                color: theme.PRIMARY_COLOR || '#4338CA'
+                color: theme.PRIMARY_COLOR || '#0F2842'
               },
               makeInfoRow('ชื่อ-นามสกุล', booking.full_name, false),
               makeInfoRow('ชื่อเล่น', booking.nickname, false),
@@ -231,7 +225,7 @@
             type: 'text',
             text: noteText,
             size: 'xxs',
-            color: '#94A3B8',
+            color: '#64748B',
             wrap: true,
             margin: 'md'
           }
@@ -246,7 +240,7 @@
           {
             type: 'button',
             style: 'primary',
-            color: theme.HEADER_BG || '#111827',
+            color: theme.HEADER_BG || '#0F2842',
             height: 'sm',
             action: {
               type: 'message',
